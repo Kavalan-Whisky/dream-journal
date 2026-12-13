@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夢境日記 Dream Journal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;background:radial-gradient(1000px 520px at 50% -10%,#2b2350,#0d0b1e 62%);color:#efeaff;min-height:100vh}
+header{padding:26px 16px 4px;text-align:center}h1{margin:0;font-size:clamp(26px,6vw,42px)}h1 span{color:#a78bfa}
+.sub{color:#c4b5fd;margin:8px auto;max-width:720px;line-height:1.65}
+main{max-width:920px;margin:auto;padding:12px}
+.card{background:#191233e8;border:1px solid #3b2d73;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 8px 30px #0007}
+.card h2{margin:0 0 12px;font-size:18px;color:#c4b5fd}
+label{display:block;font-size:13px;color:#c4b5fd;margin:10px 0 4px}
+input,select,textarea{width:100%;background:#0f0a26;color:#fff;border:1px solid #4c3a8f;border-radius:10px;padding:10px;font-size:15px;font-family:inherit}
+textarea{min-height:84px;resize:vertical}input[type=range]{padding:0;accent-color:#a78bfa}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{background:#2a1e5c;color:#fff;border:1px solid #5b46a8;border-radius:10px;padding:10px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+button:hover{background:#38277a}button.primary{background:#7c3aed;border-color:#7c3aed;font-weight:800}
+button.small{padding:5px 10px;font-size:13px}button.danger{border-color:#9f3a5c}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{background:#0f0a26;border:1px solid #3b2d73;border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:26px;color:#a78bfa}.stat small{color:#c4b5fd}
+.bar-row{display:grid;grid-template-columns:86px 1fr 44px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bar{height:16px;background:#0f0a26;border:1px solid #3b2d73;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .3s}
+.tag{display:inline-block;background:#2a1e5c;border:1px solid #5b46a8;border-radius:999px;padding:3px 10px;margin:3px;font-size:13px;cursor:pointer;color:#e9e2ff}
+.tag.on{background:#7c3aed;font-weight:800}.tag .n{opacity:.75;font-size:12px}
+.dream{border:1px solid #3b2d73;background:#120c2b;border-radius:14px;padding:14px;margin:10px 0}
+.dream h3{margin:0 0 4px;font-size:17px}.dream .meta{color:#a79bd6;font-size:13px;margin-bottom:6px}
+.dream p{margin:6px 0;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.badge{display:inline-block;background:#4c3a8f;border-radius:6px;padding:1px 7px;font-size:12px;margin-left:6px;vertical-align:2px}
+.meters{font-size:13px;color:#c4b5fd}.empty{color:#a79bd6;text-align:center;padding:22px 0}
+.banner{background:#3a2a10;border:1px solid #a87b2a;border-radius:12px;padding:10px 14px;margin:12px 0;font-size:14px;line-height:1.6}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.msg{font-size:14px;color:#86efac;min-height:20px;margin-top:8px}
+footer{max-width:920px;margin:auto;padding:8px 16px 34px;color:#8f84bd;font-size:13px;line-height:1.7}
+</style></head><body>
+<header><h1>🌙 夢境<span>日記</span></h1>
+<p class="sub">醒來先別滑手機，把夢寫下來。記錄情緒、清醒度與鮮明度，慢慢看見自己夢境的規律。資料只存在你的瀏覽器裡。</p></header>
+<main>
+<div class="banner" id="sampleBanner" hidden>📝 目前顯示的是<b>範例</b>夢境（標有「範例」徽章），方便你先看看統計長什麼樣。寫下自己的第一個夢，或按「清除範例」從空白開始。
+<div class="toolbar"><button class="small" id="clearSampleBtn">清除範例</button></div></div>
+
+<section class="card"><h2 id="formTitle">✍️ 記錄一個夢</h2>
+<div class="row"><div><label for="fDate">日期</label><input type="date" id="fDate"></div>
+<div><label for="fEmotion">主要情緒</label><select id="fEmotion"></select></div></div>
+<label for="fTitle">標題</label><input id="fTitle" placeholder="例如：在雲端上的圖書館" maxlength="80">
+<label for="fContent">夢的內容</label><textarea id="fContent" placeholder="發生了什麼？誰出現了？最後怎麼結束？"></textarea>
+<div class="row"><div><label for="fLucid">清醒度（知道自己在做夢）<b id="lucidVal">3</b>/10</label><input type="range" id="fLucid" min="0" max="10" step="1" value="3"></div>
+<div><label for="fVivid">鮮明度（畫面清晰程度）<b id="vividVal">6</b>/10</label><input type="range" id="fVivid" min="0" max="10" step="1" value="6"></div></div>
+<label for="fTags">標籤（用逗號或空白分隔）</label><input id="fTags" placeholder="飛行, 海洋, 家人">
+<div class="toolbar"><button class="primary" id="saveBtn">儲存夢境</button><button id="cancelEditBtn" hidden>取消編輯</button></div>
+<div class="msg" id="formMsg"></div></section>
+
+<section class="card"><h2>📊 夢境統計</h2>
+<div class="stats">
+<div class="stat"><b id="statTotal">0</b><small>總夢境數</small></div>
+<div class="stat"><b id="statStreak">0</b><small>連續記錄（天）</small></div>
+<div class="stat"><b id="statLucid">–</b><small>平均清醒度</small></div>
+<div class="stat"><b id="statVivid">–</b><small>平均鮮明度</small></div>
+<div class="stat"><b id="statLucidCount">0</b><small>清醒夢（≥7）</small></div>
+</div>
+<h3 style="color:#c4b5fd">情緒分布</h3><div id="emotionBars"></div>
+<h3 style="color:#c4b5fd">每月夢境數（近 6 個月）</h3><div id="monthBars"></div>
+<h3 style="color:#c4b5fd">標籤雲（點標籤篩選）</h3><div id="tagCloud"></div></section>
+
+<section class="card"><h2>🔍 我的夢</h2>
+<div class="row"><div><label for="searchInput">搜尋標題 / 內容 / 標籤</label><input id="searchInput" placeholder="輸入關鍵字…"></div>
+<div><label for="emotionFilter">依情緒篩選</label><select id="emotionFilter"></select></div></div>
+<div id="activeTag" style="margin-top:8px"></div>
+<div id="dreamList"></div></section>
+
+<section class="card"><h2>💾 匯出 / 匯入</h2>
+<p style="color:#c4b5fd;line-height:1.65;margin:0">匯出會下載一份 JSON 備份；匯入會以貼上的 JSON <b>取代</b>目前全部夢境（請先匯出備份）。</p>
+<div class="toolbar"><button id="exportBtn">⬇️ 匯出 JSON</button></div>
+<label for="importText">貼上要匯入的 JSON</label><textarea id="importText" placeholder='{"dreams":[...]} 或 [...]'></textarea>
+<div class="toolbar"><button id="importBtn">⬆️ 匯入（取代全部）</button></div>
+<div class="msg" id="ioMsg"></div></section>
+</main>
+<footer>免責聲明：本工具僅供娛樂與自我反思之用，夢境內容與統計不構成任何醫療、心理診斷或治療建議。若你有持續的睡眠困擾、惡夢或情緒問題，請諮詢專業醫療人員。所有資料僅儲存在你的瀏覽器 localStorage，不會上傳到任何伺服器；清除瀏覽器資料將一併刪除紀錄，建議定期匯出備份。</footer>
+<script>
+"use strict";
+const KEY="dreamJournalV1";
+const EMOTIONS=[
+ {name:"開心",emoji:"😊",color:"#facc15"},{name:"平靜",emoji:"😌",color:"#38bdf8"},
+ {name:"興奮",emoji:"🤩",color:"#fb923c"},{name:"驚奇",emoji:"😲",color:"#a78bfa"},
+ {name:"懷舊",emoji:"🥹",color:"#f9a8d4"},{name:"困惑",emoji:"😵‍💫",color:"#94a3b8"},
+ {name:"焦慮",emoji:"😰",color:"#f59e0b"},{name:"恐懼",emoji:"😱",color:"#ef4444"},
+ {name:"悲傷",emoji:"😢",color:"#60a5fa"},{name:"憤怒",emoji:"😠",color:"#dc2626"}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmtDate(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function todayStr(){return fmtDate(new Date());}
+function addDaysStr(s,n){const[y,m,d]=s.split("-").map(Number);const dt=new Date(y,m-1,d+n);return fmtDate(dt);}
+function isValidDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||""))return false;const[y,m,d]=s.split("-").map(Number);const dt=new Date(y,m-1,d);return dt.getFullYear()===y&&dt.getMonth()===m-1&&dt.getDate()===d;}
+function clamp10(v){v=Number(v);if(!isFinite(v))v=0;return Math.max(0,Math.min(10,Math.round(v)));}
+function parseTags(t){const arr=Array.isArray(t)?t:String(t||"").split(/[,，、\s]+/);const seen=new Set(),out=[];arr.forEach(x=>{x=String(x).trim().replace(/^#/,"");if(x&&!seen.has(x)){seen.add(x);out.push(x);}});return out.slice(0,12);}
+let uidC=0;function uid(){return "d"+Date.now().toString(36)+(uidC++).toString(36)+Math.floor(Math.random()*1e4).toString(36);}
+function sanitize(raw){
+ if(!raw||typeof raw!=="object")return null;
+ const title=String(raw.title||"").trim(),content=String(raw.content||"").trim();
+ if(!title&&!content)return null;
+ const emotion=EMOTIONS.some(e=>e.name===raw.emotion)?raw.emotion:"平靜";
+ return{id:String(raw.id||uid()),date:isValidDate(raw.date)?raw.date:todayStr(),
+  title:title||"（無標題）",content,emotion,lucidity:clamp10(raw.lucidity),
+  vividness:clamp10(raw.vividness),tags:parseTags(raw.tags),sample:!!raw.sample};
+}
+function seedDreams(){
+ const t=todayStr();
+ const mk=(off,title,content,emotion,lucidity,vividness,tags)=>({id:uid(),date:addDaysStr(t,-off),title,content,emotion,lucidity,vividness,tags,sample:true});
+ return[
+  mk(0,"在雲端上的圖書館","圖書館漂浮在雲上，每本書翻開都會飛出一隻紙鳥。我知道自己在做夢，試著讓書架排成樓梯往上走。","驚奇",8,9,["飛行","圖書館","清醒夢"]),
+  mk(1,"趕不上火車","月台一直變長，火車就在前面卻怎麼跑都追不上，廣播念著聽不懂的站名。","焦慮",2,7,["火車","追趕","遲到"]),
+  mk(2,"和阿嬤吃芒果冰","回到小時候的冰店，阿嬤笑著把最大塊的芒果推給我，冰涼的甜味非常真實。","懷舊",1,8,["家人","食物","童年"]),
+  mk(4,"海底的城市","潛水時發現海底有一整座亮著燈的城市，魚群像公車一樣排隊游過街道。","開心",5,9,["海洋","城市","動物"]),
+  mk(9,"牙齒鬆動","照鏡子發現牙齒一顆顆鬆動，嚇得不敢說話，醒來第一件事就是摸自己的牙。","恐懼",0,6,["身體","鏡子"]),
+  mk(16,"考場裡的迷宮","教室的門一扇接一扇，考卷上的題目全是自己看不懂的符號，鈴聲一直響。","困惑",3,5,["考試","迷宮"]),
+  mk(35,"山頂的日出","爬上從沒去過的山，雲海在腳下翻湧，太陽升起時整片天空變成金色。","平靜",4,10,["山","日出","自然"])
+ ];
+}
+let dreams=null,editingId=null,activeTag="";
+function load(){
+ try{const raw=localStorage.getItem(KEY);
+  if(raw===null){dreams=seedDreams();save();}
+  else{const arr=JSON.parse(raw);dreams=(Array.isArray(arr)?arr:[]).map(sanitize).filter(Boolean);}
+ }catch(e){dreams=[];}
+ return dreams;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(dreams));}catch(e){}}
+function getDreams(){if(dreams===null)load();return dreams.slice();}
+function addDream(input){
+ if(dreams===null)load();
+ const d=sanitize(Object.assign({},input,{id:uid(),sample:false}));
+ if(!d)throw new Error("請至少填寫標題或內容");
+ if(input&&input.date&&!isValidDate(input.date))throw new Error("日期格式不正確");
+ dreams.push(d);save();renderAll();return d;
+}
+function updateDream(id,fields){
+ if(dreams===null)load();
+ const i=dreams.findIndex(d=>d.id===id);if(i<0)throw new Error("找不到這則夢境");
+ const merged=sanitize(Object.assign({},dreams[i],fields,{id,sample:dreams[i].sample}));
+ if(!merged)throw new Error("請至少填寫標題或內容");
+ dreams[i]=merged;save();renderAll();return merged;
+}
+function deleteDream(id){
+ if(dreams===null)load();
+ const before=dreams.length;dreams=dreams.filter(d=>d.id!==id);
+ if(dreams.length===before)return false;save();renderAll();return true;
+}
+function clearSamples(){
+ if(dreams===null)load();
+ const before=dreams.length;dreams=dreams.filter(d=>!d.sample);save();renderAll();
+ return before-dreams.length;
+}
+function filterDreams(opts,list){
+ opts=opts||{};const q=String(opts.q||"").trim().toLowerCase();
+ return (list||getDreams()).filter(d=>{
+  if(opts.emotion&&opts.emotion!=="全部"&&d.emotion!==opts.emotion)return false;
+  if(opts.tag&&!d.tags.includes(opts.tag))return false;
+  if(q){const hay=(d.title+" "+d.content+" "+d.tags.join(" ")).toLowerCase();if(!hay.includes(q))return false;}
+  return true;
+ }).sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
+}
+function emotionDist(list){
+ const counts={};EMOTIONS.forEach(e=>counts[e.name]=0);
+ (list||getDreams()).forEach(d=>{if(counts[d.emotion]!==undefined)counts[d.emotion]++;});
+ return EMOTIONS.map(e=>({emotion:e.name,emoji:e.emoji,color:e.color,count:counts[e.name]}));
+}
+function tagFreq(list){
+ const m=new Map();
+ (list||getDreams()).forEach(d=>d.tags.forEach(t=>m.set(t,(m.get(t)||0)+1)));
+ return[...m.entries()].map(([tag,count])=>({tag,count})).sort((a,b)=>b.count-a.count||a.tag.localeCompare(b.tag));
+}
+function perMonth(list,months,today){
+ months=months||6;today=today||todayStr();
+ const[y,m]=today.split("-").map(Number);const out=[];
+ for(let i=months-1;i>=0;i--){const dt=new Date(y,m-1-i,1);
+  const ym=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0");
+  out.push({ym,label:(dt.getMonth()+1)+"月",count:0});}
+ const idx={};out.forEach((o,i)=>idx[o.ym]=i);
+ (list||getDreams()).forEach(d=>{const ym=d.date.slice(0,7);if(idx[ym]!==undefined)out[idx[ym]].count++;});
+ return out;
+}
+function streak(list,today){
+ today=today||todayStr();
+ const set=new Set((list||getDreams()).map(d=>d.date));
+ let cur=set.has(today)?today:addDaysStr(today,-1);
+ if(!set.has(cur))return 0;
+ let n=0;while(set.has(cur)){n++;cur=addDaysStr(cur,-1);}return n;
+}
+function stats(list,today){
+ const ds=list||getDreams();const n=ds.length;
+ const avg=k=>n?ds.reduce((s,d)=>s+d[k],0)/n:0;
+ return{total:n,streak:streak(ds,today),avgLucidity:avg("lucidity"),avgVividness:avg("vividness"),
+  lucidCount:ds.filter(d=>d.lucidity>=7).length,sampleCount:ds.filter(d=>d.sample).length,
+  emotions:emotionDist(ds),tags:tagFreq(ds),months:perMonth(ds,6,today)};
+}
+function exportJSON(){
+ return JSON.stringify({app:"dream-journal",version:1,exportedAt:new Date().toISOString(),dreams:getDreams()},null,2);
+}
+function importJSON(text){
+ let data;try{data=JSON.parse(text);}catch(e){throw new Error("JSON 格式不正確");}
+ const arr=Array.isArray(data)?data:(data&&Array.isArray(data.dreams)?data.dreams:null);
+ if(!arr)throw new Error("找不到 dreams 陣列");
+ const clean=arr.map(sanitize).filter(Boolean);
+ dreams=clean;save();renderAll();return clean.length;
+}
+/* ---------- UI ---------- */
+function emotionOf(name){return EMOTIONS.find(e=>e.name===name)||EMOTIONS[1];}
+function renderStats(){
+ const s=stats();
+ $("statTotal").textContent=s.total;$("statStreak").textContent=s.streak;
+ $("statLucid").textContent=s.total?s.avgLucidity.toFixed(1):"–";
+ $("statVivid").textContent=s.total?s.avgVividness.toFixed(1):"–";
+ $("statLucidCount").textContent=s.lucidCount;
+ const maxE=Math.max(1,...s.emotions.map(e=>e.count));
+ $("emotionBars").innerHTML=s.emotions.map(e=>
+  `<div class="bar-row"><span>${e.emoji} ${e.emotion}</span><div class="bar"><i style="width:${e.count/maxE*100}%;background:${e.color}"></i></div><span>${e.count} 則</span></div>`).join("");
+ const maxM=Math.max(1,...s.months.map(m=>m.count));
+ $("monthBars").innerHTML=s.months.map(m=>
+  `<div class="bar-row"><span>${m.ym}</span><div class="bar"><i style="width:${m.count/maxM*100}%;background:#7c3aed"></i></div><span>${m.count} 則</span></div>`).join("");
+ $("tagCloud").innerHTML=s.tags.length?s.tags.map(t=>
+  `<button type="button" class="tag${t.tag===activeTag?" on":""}" data-tag="${esc(t.tag)}" style="font-size:${13+Math.min(8,t.count*2)}px">#${esc(t.tag)} <span class="n">×${t.count}</span></button>`).join("")
+  :'<span class="empty">尚無標籤</span>';
+ document.querySelectorAll("#tagCloud [data-tag]").forEach(b=>b.addEventListener("click",()=>{
+  activeTag=activeTag===b.dataset.tag?"":b.dataset.tag;renderList();renderStats();
+ }));
+ $("sampleBanner").hidden=s.sampleCount===0;
+}
+function renderList(){
+ const list=filterDreams({q:$("searchInput").value,emotion:$("emotionFilter").value,tag:activeTag});
+ $("activeTag").innerHTML=activeTag?`篩選標籤：<span class="tag on">#${esc(activeTag)}</span> <button class="small" id="clearTagBtn">清除</button>`:"";
+ const ct=$("clearTagBtn");if(ct)ct.addEventListener("click",()=>{activeTag="";renderList();renderStats();});
+ $("dreamList").innerHTML=list.length?list.map(d=>{const e=emotionOf(d.emotion);return`
+  <article class="dream"><h3>${e.emoji} ${esc(d.title)}${d.sample?'<span class="badge">範例</span>':""}</h3>
+  <div class="meta">${esc(d.date)} · 情緒：${esc(d.emotion)}</div>
+  ${d.content?`<p>${esc(d.content)}</p>`:""}
+  <div class="meters">清醒度 ${d.lucidity}/10 · 鮮明度 ${d.vividness}/10${d.lucidity>=7?" · ✨ 清醒夢":""}</div>
+  <div>${d.tags.map(t=>`<span class="tag" data-ltag="${esc(t)}">#${esc(t)}</span>`).join("")}</div>
+  <div class="toolbar"><button class="small" data-edit="${esc(d.id)}">編輯</button>
+  <button class="small danger" data-del="${esc(d.id)}">刪除</button></div></article>`;}).join("")
+  :'<div class="empty">沒有符合條件的夢境，換個關鍵字試試，或記錄一個新的夢 🌙</div>';
+ document.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>deleteDream(b.dataset.del)));
+ document.querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>startEdit(b.dataset.edit)));
+ document.querySelectorAll("[data-ltag]").forEach(b=>b.addEventListener("click",()=>{activeTag=b.dataset.ltag;renderList();renderStats();}));
+}
+function renderAll(){if(!$("dreamList"))return;renderStats();renderList();}
+function startEdit(id){
+ const d=getDreams().find(x=>x.id===id);if(!d)return;
+ editingId=id;$("formTitle").textContent="✏️ 編輯夢境";
+ $("fDate").value=d.date;$("fTitle").value=d.title;$("fContent").value=d.content;
+ $("fEmotion").value=d.emotion;$("fLucid").value=d.lucidity;$("fVivid").value=d.vividness;
+ $("lucidVal").textContent=d.lucidity;$("vividVal").textContent=d.vividness;
+ $("fTags").value=d.tags.join(", ");$("saveBtn").textContent="更新夢境";$("cancelEditBtn").hidden=false;
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function resetForm(){
+ editingId=null;$("formTitle").textContent="✍️ 記錄一個夢";$("saveBtn").textContent="儲存夢境";
+ $("cancelEditBtn").hidden=true;$("fDate").value=todayStr();$("fTitle").value="";$("fContent").value="";$("fTags").value="";
+}
+function init(){
+ load();
+ $("fEmotion").innerHTML=EMOTIONS.map(e=>`<option value="${e.name}">${e.emoji} ${e.name}</option>`).join("");
+ $("emotionFilter").innerHTML='<option value="全部">全部情緒</option>'+EMOTIONS.map(e=>`<option value="${e.name}">${e.emoji} ${e.name}</option>`).join("");
+ $("fDate").value=todayStr();
+ $("fLucid").addEventListener("input",e=>$("lucidVal").textContent=e.target.value);
+ $("fVivid").addEventListener("input",e=>$("vividVal").textContent=e.target.value);
+ $("saveBtn").addEventListener("click",()=>{
+  const input={date:$("fDate").value,title:$("fTitle").value,content:$("fContent").value,
+   emotion:$("fEmotion").value,lucidity:$("fLucid").value,vividness:$("fVivid").value,tags:$("fTags").value};
+  try{if(editingId){updateDream(editingId,input);$("formMsg").textContent="已更新夢境 ✅";}
+      else{addDream(input);$("formMsg").textContent="夢境已儲存 🌙";}
+      resetForm();}
+  catch(err){$("formMsg").textContent="⚠️ "+err.message;}
+ });
+ $("cancelEditBtn").addEventListener("click",resetForm);
+ $("searchInput").addEventListener("input",renderList);
+ $("emotionFilter").addEventListener("change",renderList);
+ $("clearSampleBtn").addEventListener("click",()=>{const n=clearSamples();$("formMsg").textContent=`已清除 ${n} 則範例夢境。`;});
+ $("exportBtn").addEventListener("click",()=>{
+  const blob=new Blob([exportJSON()],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="dream-journal-"+todayStr()+".json";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  $("ioMsg").textContent="已匯出 JSON 備份 ✅";
+ });
+ $("importBtn").addEventListener("click",()=>{
+  try{const n=importJSON($("importText").value);$("ioMsg").textContent=`已匯入 ${n} 則夢境 ✅`;}
+  catch(err){$("ioMsg").textContent="⚠️ 匯入失敗："+err.message;}
+ });
+ renderAll();
+}
+window.__app={EMOTIONS,KEY,addDream,updateDream,deleteDream,clearSamples,getDreams,filterDreams,
+ emotionDist,tagFreq,perMonth,streak,stats,exportJSON,importJSON,parseTags,isValidDate,addDaysStr,todayStr,renderAll,load};
+init();
+</script></body></html>
